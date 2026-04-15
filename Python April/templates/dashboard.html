@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Bot - Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-film"></i> AI Video Bot
+            </span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-light" data-bs-toggle="offcanvas" data-bs-target="#settingsPanel">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+                <button class="btn btn-sm btn-outline-light" onclick="location.reload()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Status Cards -->
+        <div class="row mb-4" id="statusContainer">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h6 class="card-title">Total Videos</h6>
+                        <h3 id="totalUploads">-</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h6 class="card-title">Last Generated</h6>
+                        <p id="lastUpload" class="mb-0 small">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h6 class="card-title">Videos Today</h6>
+                        <h3 id="videosToday">-</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h6 class="card-title">Next Scheduled</h6>
+                        <p id="nextUpload" class="mb-0 small">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Video Generator Panel -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-magic"></i> Video Generator</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Video Title</label>
+                            <input type="text" class="form-control" id="videoTitle" placeholder="e.g., AI Generated Video">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Topic (for AI generation)</label>
+                            <input type="text" class="form-control" id="topicInput" placeholder="e.g., artificial intelligence, climate change, space exploration">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Script Content</label>
+                            <textarea class="form-control" id="scriptContent" rows="6" placeholder="Enter your script or generate one..."></textarea>
+                            <small class="text-muted">Word count: <span id="wordCount">0</span></small>
+                        </div>
+
+                        <div class="mb-3">
+                            <button class="btn btn-outline-primary w-100 mb-2" id="generateScriptBtn" onclick="generateScript()">
+                                <i class="fas fa-lightbulb"></i> Generate AI Script
+                            </button>
+                            <button class="btn btn-primary w-100" onclick="createVideo()" id="createVideoBtn">
+                                <i class="fas fa-film"></i> Create Video
+                            </button>
+                        </div>
+
+                        <div id="generationProgress" class="d-none">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <span id="progressText">Generating...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Images Generator -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-images"></i> Video Backgrounds</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Number of Background Images</label>
+                            <select class="form-control" id="numVideoImages">
+                                <option value="1">1 Image (Reel / Short Clip)</option>
+                                <option value="2">2 Images (Short Video)</option>
+                                <option value="3">3 Images (Standard Video)</option>
+                                <option value="5">5 Images (Longer Video)</option>
+                                <option value="10">10 Images (20+ min video)</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-outline-info w-100 mb-3" id="generateVideoImagesBtn" onclick="generateVideoImages()">
+                            <i class="fas fa-images"></i> Generate Video Images
+                        </button>
+                        <p class="text-muted small mb-3">Optional: video creation also generates backgrounds automatically.</p>
+
+                        <div id="videoImagesSection" class="d-none">
+                            <small class="text-muted">Generated <span id="videoImagesCount">0</span> background images</small>
+                            <div id="videoImagesContainer" class="row mt-2">
+                                <!-- Images will be inserted here -->
+                            </div>
+                        </div>
+
+                        <div id="videoImageProgress" class="d-none">
+                            <div class="spinner-border spinner-border-sm text-info" role="status">
+                                <span class="visually-hidden">Generating...</span>
+                            </div>
+                            <span>Generating video backgrounds...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- System Status -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-server"></i> System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>CPU Usage</span>
+                                <span id="cpuUsage">-</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" id="cpuBar" role="progressbar"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Memory Usage</span>
+                                <span id="memUsage">-</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" id="memBar" role="progressbar"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Disk Free</span>
+                                <span id="diskFree">-</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Generated Videos</span>
+                                <span id="generatedCount">-</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-sm btn-outline-secondary w-100" onclick="showLogs()">
+                            <i class="fas fa-list"></i> View Logs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video History -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Video History</h5>
+                    <small id="historyCount">0 videos</small>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="historyContainer" class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Timestamp</th>
+                                <th>Status</th>
+                                <th>Script Preview</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No videos yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Offcanvas -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="settingsPanel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Settings</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="mb-3">
+                <label class="form-label">Generation Time</label>
+                <input type="time" class="form-control" id="uploadTime">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Video Resolution</label>
+                <select class="form-select" id="resolution">
+                    <option>1920x1080 (1080p)</option>
+                    <option>1280x720 (720p)</option>
+                    <option>2560x1440 (2K)</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Video FPS</label>
+                <input type="number" class="form-control" id="fps" value="30" min="24" max="60">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">TTS Speed</label>
+                <input type="range" class="form-range" id="ttsSpeed" min="0.5" max="2.0" step="0.1" value="1.0">
+                <small id="speedValue">1.0x</small>
+            </div>
+            <button class="btn btn-success w-100" onclick="saveSettings()">Save Settings</button>
+        </div>
+    </div>
+
+    <!-- Logs Modal -->
+    <div class="modal fade" id="logsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">System Logs</h5>
+                    <button type="button" class="btn-clos" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="logsContent" style="max-height: 500px; overflow-y: auto; font-family: monospace; font-size: 0.8em; white-space: pre-wrap;">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
